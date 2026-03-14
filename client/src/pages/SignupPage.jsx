@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff, Compass, ArrowLeft } from 'lucide-react';
@@ -12,8 +12,42 @@ export default function SignupPage() {
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { signup, demoLogin } = useAuth();
+  const { signup, demoLogin, googleLogin } = useAuth();
   const navigate = useNavigate();
+  const googleBtnRef = useRef(null);
+
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => {
+      if (window.google) {
+        window.google.accounts.id.initialize({
+          client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+          callback: handleGoogleResponse,
+        });
+        window.google.accounts.id.renderButton(googleBtnRef.current, {
+          theme: 'filled_black',
+          size: 'large',
+          width: '100%',
+          shape: 'pill',
+          text: 'signup_with',
+        });
+      }
+    };
+    document.body.appendChild(script);
+    return () => { document.body.removeChild(script); };
+  }, []);
+
+  const handleGoogleResponse = async (response) => {
+    try {
+      await googleLogin(response.credential);
+      navigate('/dashboard');
+    } catch (err) {
+      setError('Google sign-in failed. Make sure the backend is running.');
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -85,6 +119,8 @@ export default function SignupPage() {
           <button onClick={() => { demoLogin('Demo Student'); navigate('/dashboard'); }} className="gradient-btn-outline w-full py-3 text-sm">
             🚀 Try Demo Mode
           </button>
+
+          <div ref={googleBtnRef} className="mt-3 flex justify-center [&>div]:w-full" />
 
           <p className="text-center text-gray-400 text-sm mt-6">
             Already have an account? <Link to="/login" className="text-indigo-400 hover:text-indigo-300">Sign in</Link>

@@ -56,6 +56,13 @@ An intelligent, full-stack web platform that helps students assess their skills,
 - Fully responsive layout
 - Dark theme with glowing orb effects
 
+### 🔐 Authentication
+- **Email/Password** sign up & login (bcrypt hashed, JWT tokens)
+- **Google OAuth** sign-in (one-click via Google Identity Services)
+- **Demo Mode** for instant access without an account
+- **Dummy User Profiles** with pre-populated data
+- Secure JWT-based session management (7-day expiry)
+
 ---
 
 ## 🛠️ Tech Stack
@@ -63,8 +70,8 @@ An intelligent, full-stack web platform that helps students assess their skills,
 | Layer | Technologies |
 |-------|-------------|
 | **Frontend** | React 18, Vite 5, Tailwind CSS 3, Framer Motion, Recharts, Lucide Icons |
-| **Backend** | Node.js, Express.js, Mongoose, JWT, bcryptjs |
-| **Database** | MongoDB |
+| **Backend** | Node.js, Express.js, Mongoose, JWT, bcryptjs, Google Auth Library |
+| **Database** | MongoDB Atlas (cloud) |
 | **ML** | Custom client-side k-NN, K-Means, Regression (no external ML library) |
 
 ---
@@ -118,8 +125,8 @@ project/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YourUsername/CareerBridge.git
-cd CareerBridge
+git clone https://github.com/Bharghawa/Career_Bridge.git
+cd Career_Bridge
 ```
 
 ### 2. Install Dependencies
@@ -136,16 +143,34 @@ npm install
 
 ### 3. Configure Environment
 
-The server `.env` file is pre-configured for local development:
+#### MongoDB Atlas (free cloud database):
+1. Go to [cloud.mongodb.com](https://cloud.mongodb.com/) and create a free account
+2. Create a free cluster (M0 Sandbox)
+3. Go to **Database Access** → Add a database user with username/password
+4. Go to **Network Access** → Allow access from anywhere (`0.0.0.0/0`)
+5. Go to **Database** → Click **Connect** → **Drivers** → Copy the connection string
 
+Update `server/.env`:
 ```env
 PORT=5000
-MONGODB_URI=mongodb://localhost:27017/careerbridge
+MONGODB_URI=mongodb+srv://YOUR_USERNAME:YOUR_PASSWORD@cluster0.xxxxx.mongodb.net/careerbridge?retryWrites=true&w=majority
 JWT_SECRET=careerbridge_jwt_secret_key_2024
+GOOGLE_CLIENT_ID=YOUR_GOOGLE_CLIENT_ID
 NODE_ENV=development
 ```
 
-Update `MONGODB_URI` if using MongoDB Atlas.
+#### Google OAuth (Sign in with Google):
+1. Go to [Google Cloud Console](https://console.cloud.google.com/)
+2. Create a new project (or select existing)
+3. Go to **APIs & Services** → **Credentials** → **Create Credentials** → **OAuth Client ID**
+4. Application type: **Web application**
+5. Add **Authorized JavaScript origins**: `http://localhost:3000`
+6. Add **Authorized redirect URIs**: `http://localhost:3000`
+7. Copy the **Client ID**
+
+Update the Client ID in two places:
+- `server/.env` → `GOOGLE_CLIENT_ID=your_client_id`
+- `client/.env` → `VITE_GOOGLE_CLIENT_ID=your_client_id`
 
 ### 4. Run the Application
 

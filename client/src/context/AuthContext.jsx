@@ -67,6 +67,15 @@ export function AuthProvider({ children }) {
 
   const updateUser = (userData) => setUser(prev => ({ ...prev, ...userData }));
 
+  const googleLogin = async (credential) => {
+    const res = await api.post('/auth/google', { credential });
+    localStorage.setItem('cb_token', res.data.token);
+    api.defaults.headers.common['Authorization'] = `Bearer ${res.data.token}`;
+    setToken(res.data.token);
+    setUser(res.data.user);
+    return res.data;
+  };
+
   // For demo mode without backend
   const demoLogin = (name) => {
     const demoUser = { id: 'demo', name, email: 'demo@careerbridge.com', onboardingComplete: true, interests: ['Software Development', 'Data Science'], skills: [], completedTests: [] };
@@ -86,7 +95,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, signup, logout, updateUser, demoLogin, dummyLogin, results, saveTestResult, isDemo: token === 'demo' }}>
+    <AuthContext.Provider value={{ user, token, loading, login, signup, logout, updateUser, googleLogin, demoLogin, dummyLogin, results, saveTestResult, isDemo: token === 'demo' }}>
       {children}
     </AuthContext.Provider>
   );
